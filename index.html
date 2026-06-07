@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotify Clone</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#000;color:#fff;height:100vh;overflow:hidden}
+/* ── AUTH SCREENS ── */
+#auth-screen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;overflow-y:auto}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.auth-logo svg{width:38px;height:38px}
+.auth-logo span{font-size:26px;font-weight:900;letter-spacing:-0.5px}
+.auth-card{width:100%;max-width:420px;background:#121212;border-radius:12px;padding:40px 36px;border:0.5px solid #282828}
+.auth-title{font-size:28px;font-weight:900;text-align:center;margin-bottom:28px;letter-spacing:-0.5px}
+.auth-social-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:30px;border:0.5px solid #727272;background:transparent;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s;margin-bottom:10px;position:relative}
+.auth-social-btn:hover{border-color:#fff;transform:scale(1.01)}
+.auth-social-btn .soc-icon{position:absolute;left:20px;font-size:18px;display:flex;align-items:center}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:0.5px;background:#282828}
+.auth-divider span{font-size:12px;color:#727272;white-space:nowrap}
+.auth-label{font-size:13px;font-weight:700;margin-bottom:6px;color:#fff}
+.auth-input{width:100%;background:#121212;border:0.5px solid #727272;border-radius:6px;padding:13px 14px;color:#fff;font-size:14px;font-family:inherit;outline:none;transition:.2s;margin-bottom:16px}
+.auth-input:focus{border-color:#fff}
+.auth-input::placeholder{color:#727272}
+.auth-input.error{border-color:#e91429}
+.auth-error{font-size:12px;color:#e91429;margin-top:-12px;margin-bottom:12px;display:none}
+.auth-btn{width:100%;background:#1db954;border:none;border-radius:30px;padding:14px;color:#000;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;transition:.15s;letter-spacing:.5px}
+.auth-btn:hover{background:#1ed760;transform:scale(1.02)}
+.auth-btn:disabled{background:#535353;color:#727272;cursor:default;transform:none}
+.auth-link-row{text-align:center;margin-top:20px;font-size:13px;color:#727272}
+.auth-link{color:#fff;text-decoration:underline;cursor:pointer;font-weight:500}
+.auth-link:hover{color:#1db954}
+.auth-terms{font-size:11px;color:#727272;text-align:center;margin-top:16px;line-height:1.6}
+.auth-terms a{color:#727272;text-decoration:underline}
+.auth-back{display:flex;align-items:center;gap:6px;color:#727272;cursor:pointer;font-size:13px;font-weight:500;margin-bottom:20px;width:fit-content}
+.auth-back:hover{color:#fff}
+.strength-bar{height:3px;border-radius:2px;background:#282828;margin-top:-12px;margin-bottom:16px;overflow:hidden}
+.strength-fill{height:100%;border-radius:2px;transition:width .3s,background .3s}
+.avatar-pick{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.av-opt{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:2px solid transparent;transition:.15s;background:#282828}
+.av-opt:hover{border-color:#727272}
+.av-opt.selected{border-color:#1db954}
+.welcome-screen{display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 0}
+.welcome-avatar{width:90px;height:90px;border-radius:50%;background:#1db954;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:16px}
+.welcome-name{font-size:26px;font-weight:900;margin-bottom:6px}
+.welcome-sub{font-size:14px;color:#b3b3b3;margin-bottom:28px}
+/* ── APP ── */
+#app-screen{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.dark{--bg:#121212;--sidebar:#000;--card:#181818;--card-h:#282828;--muted:#b3b3b3;--border:#282828;--player:#181818;--prog:#535353;--text:#fff;--surface:#1a1a1a;--topbar:rgba(0,0,0,0.5)}
+.light{--bg:#f8f8f8;--sidebar:#fff;--card:#fff;--card-h:#f0f0f0;--muted:#6a6a6a;--border:#e0e0e0;--player:#fff;--prog:#ccc;--text:#121212;--surface:#f0f0f0;--topbar:rgba(248,248,248,0.85)}
+#app-screen{background:var(--bg);color:var(--text)}
+.layout{display:flex;flex:1;overflow:hidden;gap:8px;padding:8px 8px 0;min-height:0}
+.sidebar{width:240px;background:var(--sidebar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;border:0.5px solid var(--border)}
+.nav-item{display:flex;align-items:center;gap:16px;padding:10px 24px;color:var(--muted);cursor:pointer;font-size:14px;font-weight:500;transition:.2s}
+.nav-item:hover,.nav-item.active{color:var(--text)}
+.sidebar-divider{height:0.5px;background:var(--border);margin:4px 0}
+.library-header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px 6px;color:var(--muted);font-size:13px;font-weight:700}
+.library-list{overflow-y:auto;flex:1;padding:0 8px 8px}
+.library-list::-webkit-scrollbar{width:4px}
+.library-list::-webkit-scrollbar-thumb{background:#535353;border-radius:2px}
+.playlist-item{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:.15s}
+.playlist-item:hover{background:var(--card-h)}
+.playlist-thumb{width:44px;height:44px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.playlist-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playlist-sub{font-size:11px;color:var(--muted)}
+.main{flex:1;background:var(--sidebar);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0;border:0.5px solid var(--border)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--topbar);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10;border-bottom:0.5px solid var(--border)}
+.nav-btn{width:32px;height:32px;border-radius:50%;background:var(--surface);border:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:.15s}
+.search-wrap{position:relative;flex:1;max-width:300px}
+.search-input{width:100%;background:var(--surface);border:0.5px solid var(--border);border-radius:20px;padding:8px 16px 8px 36px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:.2s}
+.search-input:focus{border-color:#1db954}
+.search-input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.theme-btn{background:var(--surface);border:0.5px solid var(--border);border-radius:20px;padding:6px 12px;color:var(--text);cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;font-family:inherit}
+.user-menu-wrap{position:relative}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:0.5px solid var(--border);border-radius:20px;padding:4px 12px 4px 4px;cursor:pointer;transition:.15s}
+.user-pill:hover{background:var(--card-h)}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:#1db954;display:flex;align-items:center;justify-content:center;font-size:13px;color:#000;flex-shrink:0}
+.user-name{font-size:13px;font-weight:700;color:var(--text);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-dropdown{position:absolute;right:0;top:calc(100% + 8px);background:#282828;border-radius:6px;min-width:180px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.5);z-index:50;display:none}
+.user-dropdown.open{display:block}
+.ud-item{padding:12px 16px;font-size:13px;color:#fff;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:10px}
+.ud-item:hover{background:#3a3a3a}
+.ud-divider{height:0.5px;background:#3a3a3a}
+.content{flex:1;overflow-y:auto;padding:0 20px 20px}
+.content::-webkit-scrollbar{width:6px}
+.content::-webkit-scrollbar-thumb{background:#535353;border-radius:3px}
+.section-title{font-size:20px;font-weight:700;margin:24px 0 14px;color:var(--text)}
+.cards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:8px}
+.card{background:var(--card);border-radius:8px;padding:14px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;border:0.5px solid var(--border)}
+.card:hover{background:var(--card-h)}
+.card:hover .play-btn-overlay{opacity:1;transform:translateY(0)}
+.card-img{width:100%;aspect-ratio:1;border-radius:4px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:38px}
+.card-img.round{border-radius:50%}
+.card-title{font-size:13px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.card-sub{font-size:11px;color:var(--muted)}
+.play-btn-overlay{position:absolute;bottom:14px;right:14px;width:38px;height:38px;border-radius:50%;background:#1db954;border:none;color:#000;font-size:16px;cursor:pointer;opacity:0;transform:translateY(8px);transition:.2s;display:flex;align-items:center;justify-content:center}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:28px}
+.quick-tile{background:var(--card);border-radius:6px;display:flex;align-items:center;gap:14px;overflow:hidden;cursor:pointer;transition:.15s;border:0.5px solid var(--border)}
+.quick-tile:hover{background:var(--card-h)}
+.quick-tile-img{width:60px;height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px}
+.quick-tile-name{font-size:13px;font-weight:700;color:var(--text)}
+.hero{padding:48px 20px 24px;display:flex;align-items:flex-end;gap:20px}
+.hero-img{width:200px;height:200px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:72px;box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+.hero-title{font-size:42px;font-weight:900;line-height:1.05;margin-bottom:6px;color:var(--text)}
+.action-bar{display:flex;align-items:center;gap:20px;padding:20px 20px 4px}
+.play-big{background:#1db954;border:none;border-radius:50%;width:52px;height:52px;color:#000;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.1s}
+.play-big:hover{transform:scale(1.06);background:#1ed760}
+.icon-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:24px;transition:.15s;display:flex;align-items:center}
+.icon-btn:hover{color:var(--text)}
+.track-header{display:grid;grid-template-columns:36px 1fr 120px auto 36px;gap:10px;padding:4px 16px 10px;border-bottom:0.5px solid var(--border);margin:0 20px 6px;color:var(--muted);font-size:12px;align-items:center}
+.track-row{display:grid;grid-template-columns:36px 1fr 120px auto 36px;gap:10px;padding:7px 16px;margin:0 4px;border-radius:6px;cursor:pointer;transition:.15s;align-items:center}
+.track-row:hover{background:var(--card-h)}
+.track-row:hover .track-num{display:none}
+.track-row:hover .track-play-ico{display:flex}
+.track-row.playing .track-num{color:#1db954}
+.track-num{font-size:13px;color:var(--muted);text-align:center}
+.track-play-ico{display:none;justify-content:center;color:var(--text);font-size:13px}
+.track-info{display:flex;align-items:center;gap:10px;overflow:hidden}
+.track-thumb{width:38px;height:38px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+.track-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.track-name.playing{color:#1db954}
+.track-artist{font-size:11px;color:var(--muted)}
+.track-album{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-dur{font-size:12px;color:var(--muted)}
+.track-heart{background:none;border:none;color:transparent;cursor:pointer;font-size:16px;transition:.15s}
+.track-row:hover .track-heart{color:var(--muted)}
+.track-heart.liked{color:#1db954!important}
+.player{height:88px;background:var(--player);border-top:0.5px solid var(--border);display:flex;align-items:center;padding:0 20px;flex-shrink:0;margin:0 8px 8px;border-radius:0 0 8px 8px}
+.player-left{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.now-thumb{width:52px;height:52px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--surface)}
+.now-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--text)}
+.now-artist{font-size:11px;color:var(--muted)}
+.now-heart{background:none;border:none;color:var(--muted);font-size:17px;cursor:pointer;transition:.15s;flex-shrink:0}
+.now-heart:hover,.now-heart.liked{color:#1db954}
+.player-center{display:flex;flex-direction:column;align-items:center;gap:6px;width:38%;max-width:480px;flex-shrink:0}
+.controls{display:flex;align-items:center;gap:18px}
+.ctrl-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:19px;transition:.15s;display:flex}
+.ctrl-btn:hover{color:var(--text)}
+.ctrl-btn.on{color:#1db954}
+.play-ctrl{background:none;border:none;color:var(--text);font-size:26px;cursor:pointer;transition:.1s}
+.play-ctrl:hover{transform:scale(1.06)}
+.prog-bar{display:flex;align-items:center;gap:8px;width:100%}
+.prog-time{font-size:11px;color:var(--muted);min-width:30px;text-align:center}
+.prog-track{flex:1;height:4px;background:var(--prog);border-radius:2px;cursor:pointer}
+.prog-fill{height:100%;border-radius:2px;background:var(--muted);transition:.3s}
+.prog-track:hover .prog-fill{background:#1db954}
+.player-right{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.vol-wrap{display:flex;align-items:center;gap:6px}
+.vol-track{width:80px;height:4px;background:var(--prog);border-radius:2px;cursor:pointer}
+.vol-fill{height:100%;border-radius:2px;background:var(--muted);width:70%}
+.vol-track:hover .vol-fill{background:#1db954}
+.queue-panel{width:280px;background:var(--player);border-left:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .25s;flex-shrink:0}
+.queue-panel.hidden{width:0;border:none}
+.queue-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.queue-title{font-size:16px;font-weight:700;color:var(--text)}
+.queue-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px}
+.queue-list{overflow-y:auto;flex:1;padding:8px}
+.queue-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:.15s}
+.queue-item:hover,.queue-item.now-playing{background:var(--card-h)}
+.queue-item-thumb{width:38px;height:38px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--surface)}
+.queue-item-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-item-title.now{color:#1db954}
+.queue-item-artist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-section{font-size:11px;font-weight:700;color:var(--muted);padding:8px 12px 4px;letter-spacing:.5px;text-transform:uppercase}
+.result-row{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:.15s}
+.result-row:hover{background:var(--card-h)}
+.result-emoji{width:46px;height:46px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--surface)}
+.result-title{font-size:14px;font-weight:500;color:var(--text)}
+.result-sub{font-size:12px;color:var(--muted)}
+.result-dur{font-size:12px;color:var(--muted);margin-left:auto;flex-shrink:0}
+/* toast */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#1db954;color:#000;font-size:13px;font-weight:700;padding:10px 20px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div id="auth-screen">
+  <div id="auth-landing" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;padding:40px 20px">
+    <div class="auth-logo">
+      <svg viewBox="0 0 168 168" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="84" cy="84" r="84" fill="#1DB954"/><path d="M119.49 117.23c-1.64 2.68-5.14 3.52-7.82 1.88-21.41-13.09-48.36-16.05-80.1-8.8-3.06.7-6.11-1.22-6.81-4.28-.7-3.06 1.22-6.11 4.28-6.81 34.74-7.93 64.58-4.52 88.68 10.19 2.68 1.64 3.52 5.14 1.77 7.82zm10.59-23.56c-2.06 3.35-6.44 4.41-9.79 2.35-24.51-15.07-61.87-19.43-90.87-10.63-3.76 1.14-7.73-.99-8.87-4.75-1.14-3.76.99-7.73 4.75-8.87 33.12-10.05 74.24-5.18 102.43 12.1 3.35 2.06 4.41 6.44 2.35 9.8zm.91-24.52C101.65 51.75 57.97 50.32 34.14 57.5c-4.51 1.37-9.28-1.17-10.65-5.68-1.37-4.51 1.17-9.28 5.68-10.65 27.44-8.33 73.04-6.72 101.84 10.15 4.06 2.41 5.41 7.66 3 11.72-2.41 4.06-7.66 5.41-11.72 3h.11z" fill="#000"/></svg>
+      <span>Spotify</span>
+    </div>
+    <div class="auth-card">
+      <div class="auth-title">Millions of songs.<br>Free on Spotify.</div>
+      <button class="auth-social-btn" onclick="socialLogin('Google')">
+        <span class="soc-icon"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2a10.34 10.34 0 0 0-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" fill="#4285F4"/><path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z" fill="#34A853"/><path d="M3.97 10.71A5.4 5.4 0 0 1 3.69 9c0-.59.1-1.17.28-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.04l3.01-2.33z" fill="#FBBC05"/><path d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96L3.97 7.3C4.68 5.16 6.66 3.58 9 3.58z" fill="#EA4335"/></svg></span>
+        Continue with Google
+      </button>
+      <button class="auth-social-btn" onclick="socialLogin('Facebook')">
+        <span class="soc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.32l-.53 3.49h-2.79V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>
+        Continue with Facebook
+      </button>
+      <button class="auth-social-btn" onclick="socialLogin('Apple')">
+        <span class="soc-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg></span>
+        Continue with Apple
+      </button>
+      <div class="auth-divider"><span>or</span></div>
+      <button class="auth-btn" style="background:#fff;color:#000;margin-bottom:10px" onclick="showAuth('signup')">Sign up with email</button>
+      <div style="height:20px"></div>
+      <div style="text-align:center;font-size:14px;color:#b3b3b3;font-weight:700">Already have an account?</div>
+      <button class="auth-btn" style="background:transparent;border:0.5px solid #727272;color:#fff;margin-top:10px" onclick="showAuth('login')">Log in</button>
+    </div>
+    <div class="auth-terms" style="max-width:360px;margin-top:20px">
+      This is a demo clone. No real authentication occurs. <br>
+      <a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a>
+    </div>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <div id="auth-login" style="display:none;flex-direction:column;align-items:center;width:100%;max-width:420px;padding:40px 20px">
+    <div class="auth-logo"><svg viewBox="0 0 168 168" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="84" cy="84" r="84" fill="#1DB954"/><path d="M119.49 117.23c-1.64 2.68-5.14 3.52-7.82 1.88-21.41-13.09-48.36-16.05-80.1-8.8-3.06.7-6.11-1.22-6.81-4.28-.7-3.06 1.22-6.11 4.28-6.81 34.74-7.93 64.58-4.52 88.68 10.19 2.68 1.64 3.52 5.14 1.77 7.82zm10.59-23.56c-2.06 3.35-6.44 4.41-9.79 2.35-24.51-15.07-61.87-19.43-90.87-10.63-3.76 1.14-7.73-.99-8.87-4.75-1.14-3.76.99-7.73 4.75-8.87 33.12-10.05 74.24-5.18 102.43 12.1 3.35 2.06 4.41 6.44 2.35 9.8zm.91-24.52C101.65 51.75 57.97 50.32 34.14 57.5c-4.51 1.37-9.28-1.17-10.65-5.68-1.37-4.51 1.17-9.28 5.68-10.65 27.44-8.33 73.04-6.72 101.84 10.15 4.06 2.41 5.41 7.66 3 11.72-2.41 4.06-7.66 5.41-11.72 3h.11z" fill="#000"/></svg><span>Spotify</span></div>
+    <div class="auth-card">
+      <div class="auth-back" onclick="showAuth('landing')"><i class="ti ti-arrow-left"></i>Back</div>
+      <div class="auth-title">Log in to Spotify</div>
+      <button class="auth-social-btn" onclick="socialLogin('Google')" style="margin-bottom:8px">
+        <span class="soc-icon"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2a10.34 10.34 0 0 0-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" fill="#4285F4"/><path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.71H.96v2.33A9 9 0 0 0 9 18z" fill="#34A853"/><path d="M3.97 10.71A5.4 5.4 0 0 1 3.69 9c0-.59.1-1.17.28-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.04l3.01-2.33z" fill="#FBBC05"/><path d="M9 3.58c1.32 0 2.5.45 3.44 1.34l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96L3.97 7.3C4.68 5.16 6.66 3.58 9 3.58z" fill="#EA4335"/></svg></span>
+        Continue with Google
+      </button>
+      <div class="auth-divider"><span>or</span></div>
+      <div class="auth-label">Email address</div>
+      <input class="auth-input" id="login-email" type="email" placeholder="Email address" oninput="clearLoginErr()">
+      <div class="auth-label">Password</div>
+      <div style="position:relative;margin-bottom:16px">
+        <input class="auth-input" id="login-pass" type="password" placeholder="Password" style="margin-bottom:0;padding-right:44px" oninput="clearLoginErr()" onkeydown="if(event.key==='Enter')doLogin()">
+        <button onclick="togglePwd('login-pass',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#727272;cursor:pointer;font-size:18px;display:flex"><i class="ti ti-eye"></i></button>
+      </div>
+      <div class="auth-error" id="login-err">Incorrect username or password.</div>
+      <button class="auth-btn" onclick="doLogin()">Log in</button>
+      <div style="text-align:center;margin-top:14px"><span class="auth-link" style="font-size:13px">Forgot your password?</span></div>
+      <div class="auth-link-row" style="margin-top:24px;border-top:0.5px solid #282828;padding-top:20px">Don't have an account? <span class="auth-link" onclick="showAuth('signup')">Sign up for Spotify</span></div>
+    </div>
+  </div>
+
+  <!-- SIGN UP FORM -->
+  <div id="auth-signup" style="display:none;flex-direction:column;align-items:center;width:100%;max-width:420px;padding:40px 20px">
+    <div class="auth-logo"><svg viewBox="0 0 168 168" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="84" cy="84" r="84" fill="#1DB954"/><path d="M119.49 117.23c-1.64 2.68-5.14 3.52-7.82 1.88-21.41-13.09-48.36-16.05-80.1-8.8-3.06.7-6.11-1.22-6.81-4.28-.7-3.06 1.22-6.11 4.28-6.81 34.74-7.93 64.58-4.52 88.68 10.19 2.68 1.64 3.52 5.14 1.77 7.82zm10.59-23.56c-2.06 3.35-6.44 4.41-9.79 2.35-24.51-15.07-61.87-19.43-90.87-10.63-3.76 1.14-7.73-.99-8.87-4.75-1.14-3.76.99-7.73 4.75-8.87 33.12-10.05 74.24-5.18 102.43 12.1 3.35 2.06 4.41 6.44 2.35 9.8zm.91-24.52C101.65 51.75 57.97 50.32 34.14 57.5c-4.51 1.37-9.28-1.17-10.65-5.68-1.37-4.51 1.17-9.28 5.68-10.65 27.44-8.33 73.04-6.72 101.84 10.15 4.06 2.41 5.41 7.66 3 11.72-2.41 4.06-7.66 5.41-11.72 3h.11z" fill="#000"/></svg><span>Spotify</span></div>
+    <div class="auth-card">
+      <div class="auth-back" onclick="showAuth('landing')"><i class="ti ti-arrow-left"></i>Back</div>
+      <div class="auth-title">Sign up for free</div>
+      <div class="auth-label">Email address</div>
+      <input class="auth-input" id="su-email" type="email" placeholder="name@domain.com" oninput="validateSignup()">
+      <div class="auth-error" id="su-email-err">Please enter a valid email.</div>
+      <div class="auth-label">Create a password</div>
+      <div style="position:relative;margin-bottom:6px">
+        <input class="auth-input" id="su-pass" type="password" placeholder="Create a password" style="margin-bottom:0;padding-right:44px" oninput="validateSignup()">
+        <button onclick="togglePwd('su-pass',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#727272;cursor:pointer;font-size:18px;display:flex"><i class="ti ti-eye"></i></button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strength-fill" style="width:0%"></div></div>
+      <div class="auth-error" id="su-pass-err">Password must be at least 8 characters.</div>
+      <div class="auth-label">What's your name?</div>
+      <input class="auth-input" id="su-name" type="text" placeholder="This appears on your profile" oninput="validateSignup()">
+      <div class="auth-error" id="su-name-err">Please enter your name.</div>
+      <div class="auth-label" style="margin-bottom:10px">Pick an avatar</div>
+      <div class="avatar-pick" id="avatar-pick">
+        <div class="av-opt selected" data-av="🎵" onclick="pickAv(this)">🎵</div>
+        <div class="av-opt" data-av="🎸" onclick="pickAv(this)">🎸</div>
+        <div class="av-opt" data-av="🎹" onclick="pickAv(this)">🎹</div>
+        <div class="av-opt" data-av="🎤" onclick="pickAv(this)">🎤</div>
+        <div class="av-opt" data-av="🦁" onclick="pickAv(this)">🦁</div>
+        <div class="av-opt" data-av="🌙" onclick="pickAv(this)">🌙</div>
+        <div class="av-opt" data-av="🔥" onclick="pickAv(this)">🔥</div>
+        <div class="av-opt" data-av="⚡" onclick="pickAv(this)">⚡</div>
+      </div>
+      <button class="auth-btn" id="su-btn" onclick="doSignup()" disabled>Create account</button>
+      <div class="auth-link-row">Already have an account? <span class="auth-link" onclick="showAuth('login')">Log in</span></div>
+      <div class="auth-terms" style="margin-top:16px">By creating an account, you agree to Spotify's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</div>
+    </div>
+  </div>
+
+  <!-- WELCOME SCREEN -->
+  <div id="auth-welcome" style="display:none;flex-direction:column;align-items:center;width:100%;max-width:420px;padding:40px 20px">
+    <div class="auth-card">
+      <div class="welcome-screen">
+        <div class="welcome-avatar" id="welcome-avatar">🎵</div>
+        <div class="welcome-name" id="welcome-name">Welcome!</div>
+        <div class="welcome-sub" id="welcome-sub">Your account is ready.</div>
+        <button class="auth-btn" onclick="enterApp()" style="width:240px">Start listening</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP SCREEN ══ -->
+<div id="app-screen" class="dark">
+  <div class="layout">
+    <div class="sidebar">
+      <div style="padding:8px 0">
+        <div class="nav-item active" id="nav-home" onclick="showMain('home')"><i class="ti ti-home" style="font-size:22px;width:22px"></i>Home</div>
+        <div class="nav-item" id="nav-search" onclick="showMain('search')"><i class="ti ti-search" style="font-size:22px;width:22px"></i>Search</div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="library-header"><span><i class="ti ti-books" style="font-size:18px;vertical-align:-2px;margin-right:6px"></i>Your Library</span></div>
+      <div class="library-list">
+        <div class="playlist-item" onclick="showMain('playlist',0)"><div class="playlist-thumb" style="background:linear-gradient(135deg,#450af5,#c4efd9)">💚</div><div><div class="playlist-name">Liked Songs</div><div class="playlist-sub">Playlist • 342 songs</div></div></div>
+        <div class="playlist-item" onclick="showMain('playlist',1)"><div class="playlist-thumb" style="background:#0d1117">🌙</div><div><div class="playlist-name">Late Night Vibes</div><div class="playlist-sub">Playlist • 48 songs</div></div></div>
+        <div class="playlist-item" onclick="showMain('playlist',2)"><div class="playlist-thumb" style="background:#1a1a2e">⚡</div><div><div class="playlist-name">Workout Mix</div><div class="playlist-sub">Playlist • 67 songs</div></div></div>
+        <div class="playlist-item" onclick="showMain('playlist',3)"><div class="playlist-thumb" style="background:#1a0d07">🎸</div><div><div class="playlist-name">Rock Classics</div><div class="playlist-sub">Playlist • 120 songs</div></div></div>
+        <div class="playlist-item" onclick="showMain('playlist',4)"><div class="playlist-thumb" style="background:#004d40">🎹</div><div><div class="playlist-name">Chill Piano</div><div class="playlist-sub">Playlist • 29 songs</div></div></div>
+        <div class="playlist-item" onclick="showMain('playlist',5)"><div class="playlist-thumb" style="background:#3a0a0a">🔥</div><div><div class="playlist-name">Summer Hits</div><div class="playlist-sub">Playlist • 15 songs</div></div></div>
+        <div class="playlist-item" onclick="showMain('playlist',6)"><div class="playlist-thumb" style="background:#0a1a3a">🎷</div><div><div class="playlist-name">Jazz Corner</div><div class="playlist-sub">Playlist • 34 songs</div></div></div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;overflow:hidden;gap:8px;min-width:0">
+      <div class="main" style="flex:1;min-width:0">
+        <div class="topbar">
+          <div style="display:flex;gap:6px">
+            <button class="nav-btn"><i class="ti ti-arrow-left"></i></button>
+            <button class="nav-btn"><i class="ti ti-arrow-right"></i></button>
+          </div>
+          <div class="search-wrap"><i class="ti ti-search search-icon"></i><input class="search-input" id="search-input" placeholder="What do you want to play?" oninput="doSearch(this.value)"/></div>
+          <div class="topbar-right">
+            <button class="theme-btn" onclick="toggleTheme()"><i class="ti ti-moon" id="theme-icon"></i><span id="theme-label">Light</span></button>
+            <div class="user-menu-wrap">
+              <div class="user-pill" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="topbar-avatar">🎵</div>
+                <span class="user-name" id="topbar-name">User</span>
+                <i class="ti ti-chevron-down" style="font-size:13px;color:var(--muted)"></i>
+              </div>
+              <div class="user-dropdown" id="user-dropdown">
+                <div class="ud-item"><i class="ti ti-user"></i>Profile</div>
+                <div class="ud-item"><i class="ti ti-settings"></i>Settings</div>
+                <div class="ud-item"><i class="ti ti-crown"></i>Upgrade to Premium</div>
+                <div class="ud-divider"></div>
+                <div class="ud-item" onclick="logout()"><i class="ti ti-logout"></i>Log out</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="view-home" style="display:flex;flex-direction:column;height:100%;overflow-y:auto">
+          <div class="content">
+            <div class="section-title" id="greeting-title">Good evening</div>
+            <div class="quick-grid" id="quick-grid"></div>
+            <div class="section-title">Made for you</div>
+            <div class="cards-row" id="cards-foryou"></div>
+            <div class="section-title">Popular artists</div>
+            <div class="cards-row" id="cards-artists"></div>
+            <div class="section-title">New releases</div>
+            <div class="cards-row" id="cards-new"></div>
+          </div>
+        </div>
+        <div id="view-search" style="display:none;flex-direction:column;height:100%;overflow-y:auto">
+          <div id="search-empty" style="padding:40px 24px;color:var(--muted);font-size:15px;text-align:center"><i class="ti ti-search" style="font-size:40px;display:block;margin-bottom:12px"></i>Start typing to search</div>
+          <div id="search-results" style="display:none;padding:0 20px 20px"></div>
+        </div>
+        <div id="view-playlist" style="display:none;flex-direction:column;height:100%;overflow-y:auto">
+          <div id="pl-hero" class="hero"></div>
+          <div id="pl-actions" class="action-bar"></div>
+          <div class="track-header"><span style="text-align:center">#</span><span>Title</span><span>Album</span><span>Duration</span><span></span></div>
+          <div id="pl-tracks"></div>
+        </div>
+      </div>
+      <div class="queue-panel hidden" id="queue-panel" style="border-radius:8px;border:0.5px solid var(--border)">
+        <div class="queue-header"><span class="queue-title">Queue</span><button class="queue-close" onclick="toggleQueue()"><i class="ti ti-x"></i></button></div>
+        <div class="queue-list" id="queue-list"></div>
+      </div>
+    </div>
+  </div>
+  <div class="player">
+    <div class="player-left">
+      <div class="now-thumb" id="now-thumb">🎵</div>
+      <div style="overflow:hidden"><div class="now-title" id="now-title">Select a song</div><div class="now-artist" id="now-artist">—</div></div>
+      <button class="now-heart" id="now-heart-btn" onclick="toggleHeart(null)"><i class="ti ti-heart"></i></button>
+    </div>
+    <div class="player-center">
+      <div class="controls">
+        <button class="ctrl-btn" id="btn-shuffle" onclick="toggleShuffle()"><i class="ti ti-arrows-shuffle"></i></button>
+        <button class="ctrl-btn" onclick="prevTrack()"><i class="ti ti-player-skip-back"></i></button>
+        <button class="play-ctrl" onclick="togglePlay()"><i class="ti ti-player-play" id="play-icon"></i></button>
+        <button class="ctrl-btn" onclick="nextTrack()"><i class="ti ti-player-skip-forward"></i></button>
+        <button class="ctrl-btn" id="btn-repeat" onclick="toggleRepeat()"><i class="ti ti-repeat"></i></button>
+      </div>
+      <div class="prog-bar">
+        <span class="prog-time" id="cur-time">0:00</span>
+        <div class="prog-track" onclick="seekTo(event)"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <span class="prog-time" id="tot-time">0:00</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <button class="ctrl-btn" style="font-size:17px"><i class="ti ti-microphone-2"></i></button>
+      <button class="ctrl-btn" id="btn-queue" style="font-size:17px" onclick="toggleQueue()"><i class="ti ti-list"></i></button>
+      <button class="ctrl-btn" style="font-size:17px"><i class="ti ti-device-speaker"></i></button>
+      <div class="vol-wrap"><i class="ti ti-volume" style="font-size:15px;color:var(--muted)"></i><div class="vol-track" onclick="setVol(event)"><div class="vol-fill" id="vol-fill"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── ACCOUNTS STORE (localStorage) ──
+function getAccounts(){try{return JSON.parse(localStorage.getItem('sp_accounts')||'[]')}catch{return[]}}
+function saveAccounts(a){localStorage.setItem('sp_accounts',JSON.stringify(a))}
+function getSession(){try{return JSON.parse(localStorage.getItem('sp_session')||'null')}catch{return null}}
+function saveSession(u){localStorage.setItem('sp_session',JSON.stringify(u))}
+function clearSession(){localStorage.removeItem('sp_session')}
+
+let currentUser=null;
+let selectedAvatar='🎵';
+
+// ── AUTH FLOW ──
+function showAuth(page){
+  ['landing','login','signup','welcome'].forEach(p=>{
+    document.getElementById('auth-'+p).style.display=p===page?'flex':'none';
+  });
+}
+
+function togglePwd(id,btn){
+  const el=document.getElementById(id);
+  const show=el.type==='password';
+  el.type=show?'text':'password';
+  btn.querySelector('i').className=show?'ti ti-eye-off':'ti ti-eye';
+}
+
+function clearLoginErr(){
+  document.getElementById('login-err').style.display='none';
+  document.getElementById('login-email').classList.remove('error');
+  document.getElementById('login-pass').classList.remove('error');
+}
+
+function pickAv(el){
+  document.querySelectorAll('.av-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar=el.dataset.av;
+}
+
+function validateSignup(){
+  const email=document.getElementById('su-email').value.trim();
+  const pass=document.getElementById('su-pass').value;
+  const name=document.getElementById('su-name').value.trim();
+  // password strength
+  let strength=0;
+  if(pass.length>=8) strength++;
+  if(/[A-Z]/.test(pass)) strength++;
+  if(/[0-9]/.test(pass)) strength++;
+  if(/[^A-Za-z0-9]/.test(pass)) strength++;
+  const pct=[0,25,50,75,100][strength];
+  const cols=['#e91429','#e91429','#f59b23','#1db954','#1db954'];
+  const sf=document.getElementById('strength-fill');
+  sf.style.width=pct+'%';sf.style.background=cols[strength];
+  const ok=email.includes('@')&&pass.length>=8&&name.length>=2;
+  document.getElementById('su-btn').disabled=!ok;
+  return ok;
+}
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const accounts=getAccounts();
+  const user=accounts.find(a=>a.email.toLowerCase()===email.toLowerCase()&&a.pass===pass);
+  if(!user){
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('login-email').classList.add('error');
+    document.getElementById('login-pass').classList.add('error');
+    return;
+  }
+  saveSession(user);
+  enterAppAs(user);
+}
+
+function doSignup(){
+  if(!validateSignup()) return;
+  const email=document.getElementById('su-email').value.trim();
+  const pass=document.getElementById('su-pass').value;
+  const name=document.getElementById('su-name').value.trim();
+  const accounts=getAccounts();
+  if(accounts.find(a=>a.email.toLowerCase()===email.toLowerCase())){
+    document.getElementById('su-email-err').style.display='block';
+    document.getElementById('su-email-err').textContent='An account with this email already exists.';
+    document.getElementById('su-email').classList.add('error');
+    return;
+  }
+  const user={email,pass,name,avatar:selectedAvatar,joined:new Date().toISOString()};
+  accounts.push(user);
+  saveAccounts(accounts);
+  saveSession(user);
+  // show welcome
+  document.getElementById('welcome-avatar').textContent=selectedAvatar;
+  document.getElementById('welcome-name').textContent='Welcome, '+name+'!';
+  document.getElementById('welcome-sub').textContent='Your Spotify account is ready to use.';
+  showAuth('welcome');
+}
+
+function socialLogin(provider){
+  const user={email:provider.toLowerCase()+'@demo.com',name:provider+' User',avatar:'🎵',pass:'',provider,joined:new Date().toISOString()};
+  saveSession(user);
+  document.getElementById('welcome-avatar').textContent=user.avatar;
+  document.getElementById('welcome-name').textContent='Welcome, '+user.name+'!';
+  document.getElementById('welcome-sub').textContent='Signed in with '+provider+'.';
+  showAuth('welcome');
+}
+
+function enterApp(){
+  const sess=getSession();
+  if(sess) enterAppAs(sess);
+}
+
+function enterAppAs(user){
+  currentUser=user;
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').style.display='flex';
+  document.getElementById('topbar-avatar').textContent=user.avatar||'🎵';
+  document.getElementById('topbar-name').textContent=user.name||user.email.split('@')[0];
+  // greeting
+  const h=new Date().getHours();
+  const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('greeting-title').textContent=g+', '+((user.name||'').split(' ')[0]||'there')+'!';
+  buildHome();
+}
+
+function logout(){
+  clearSession();
+  currentUser=null;
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  showAuth('landing');
+  document.getElementById('user-dropdown').classList.remove('open');
+  if(timer) clearInterval(timer);
+  playing=false;cur=-1;prog=0;
+  showToast('Logged out successfully');
+}
+
+function toggleUserMenu(){
+  document.getElementById('user-dropdown').classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.user-menu-wrap')) document.getElementById('user-dropdown').classList.remove('open');
+});
+
+// ── CHECK SESSION ON LOAD ──
+window.addEventListener('DOMContentLoaded',()=>{
+  const sess=getSession();
+  if(sess){enterAppAs(sess);}
+});
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── MUSIC DATA ──
+const TRACKS=[
+  {t:"Blinding Lights",a:"The Weeknd",al:"After Hours",d:"3:22",e:"🌆",c:"#1a1a3a"},
+  {t:"As It Was",a:"Harry Styles",al:"Harry's House",d:"2:47",e:"🌸",c:"#2e1a2a"},
+  {t:"Stay",a:"The Kid LAROI",al:"Stay - Single",d:"2:21",e:"💫",c:"#0d1a2e"},
+  {t:"Levitating",a:"Dua Lipa",al:"Future Nostalgia",d:"3:23",e:"🪐",c:"#1a2e1a"},
+  {t:"Shivers",a:"Ed Sheeran",al:"=",d:"3:27",e:"✨",c:"#2a1a3a"},
+  {t:"Bad Habits",a:"Ed Sheeran",al:"=",d:"3:51",e:"🌙",c:"#2e1a0a"},
+  {t:"Easy On Me",a:"Adele",al:"30",d:"3:44",e:"🎹",c:"#1a2a2a"},
+  {t:"Ghost",a:"Justin Bieber",al:"Justice",d:"2:33",e:"👻",c:"#2a2a1a"},
+  {t:"Love Story TV",a:"Taylor Swift",al:"Fearless TV",d:"3:55",e:"🌹",c:"#2e1a1a"},
+  {t:"Peaches",a:"Justin Bieber",al:"Justice",d:"3:18",e:"🍑",c:"#2e1e08"},
+  {t:"Dynamite",a:"BTS",al:"BE",d:"3:19",e:"💥",c:"#1a2e2e"},
+  {t:"Save Your Tears",a:"The Weeknd",al:"After Hours",d:"3:35",e:"💧",c:"#0a1a2e"},
+  {t:"Watermelon Sugar",a:"Harry Styles",al:"Fine Line",d:"2:54",e:"🍉",c:"#2e1a2e"},
+  {t:"drivers license",a:"Olivia Rodrigo",al:"SOUR",d:"4:02",e:"🚗",c:"#1a1a2e"},
+  {t:"good 4 u",a:"Olivia Rodrigo",al:"SOUR",d:"2:58",e:"🎸",c:"#2a0a0a"},
+  {t:"Industry Baby",a:"Lil Nas X",al:"Montero",d:"3:32",e:"🏆",c:"#2a1a00"},
+  {t:"Montero",a:"Lil Nas X",al:"Montero",d:"2:17",e:"🐍",c:"#1a2a0a"},
+  {t:"Therefore I Am",a:"Billie Eilish",al:"Therefore I Am",d:"2:54",e:"🖤",c:"#111"},
+  {t:"Happier Than Ever",a:"Billie Eilish",al:"Happier Than Ever",d:"4:58",e:"🌊",c:"#0a1a1a"},
+  {t:"Essence",a:"Wizkid ft. Tems",al:"Made in Lagos",d:"3:31",e:"🌅",c:"#2a1a00"},
+  {t:"Heat Waves",a:"Glass Animals",al:"Dreamland",d:"3:59",e:"🌡️",c:"#1a2a2a"},
+  {t:"Positions",a:"Ariana Grande",al:"Positions",d:"2:52",e:"💫",c:"#2a0a2a"},
+  {t:"Mood",a:"24kGoldn",al:"El Dorado",d:"2:21",e:"🎭",c:"#2a2a00"},
+  {t:"Leave The Door Open",a:"Bruno Mars",al:"An Evening With Silk Sonic",d:"3:51",e:"🚪",c:"#1a1a00"},
+  {t:"Butter",a:"BTS",al:"Butter - Single",d:"2:44",e:"🧈",c:"#2e1e00"},
+];
+const PLAYLISTS=[
+  {name:"Liked Songs",desc:"342 songs",e:"💚",g:"linear-gradient(135deg,#450af5,#c4efd9)",tracks:[0,2,4,6,8,10,12,14,16,18,20,22,24]},
+  {name:"Late Night Vibes",desc:"48 songs",e:"🌙",g:"linear-gradient(135deg,#0d1117,#1a2040)",tracks:[0,5,6,11,17,18,20]},
+  {name:"Workout Mix",desc:"67 songs",e:"⚡",g:"linear-gradient(135deg,#ff4500,#ff8c00)",tracks:[1,3,9,10,14,15,22]},
+  {name:"Rock Classics",desc:"120 songs",e:"🎸",g:"linear-gradient(135deg,#111,#333)",tracks:[4,5,13,14,16,17]},
+  {name:"Chill Piano",desc:"29 songs",e:"🎹",g:"linear-gradient(135deg,#004d40,#26c6da)",tracks:[6,7,18,20,24]},
+  {name:"Summer Hits",desc:"15 songs",e:"🔥",g:"linear-gradient(135deg,#ff6b6b,#ffd93d)",tracks:[1,2,3,10,11,19,21]},
+  {name:"Jazz Corner",desc:"34 songs",e:"🎷",g:"linear-gradient(135deg,#0a1a3a,#1a3a5a)",tracks:[6,7,23,18,20]},
+];
+const ARTISTS=[
+  {name:"The Weeknd",e:"🌆",c:"#1a1a2e"},{name:"Ed Sheeran",e:"🎸",c:"#1a2e1a"},
+  {name:"Dua Lipa",e:"💃",c:"#2e1a1a"},{name:"Taylor Swift",e:"🌟",c:"#2e1a2e"},
+  {name:"Harry Styles",e:"🌸",c:"#2e2a1a"},{name:"Billie Eilish",e:"🖤",c:"#111"},
+  {name:"Olivia Rodrigo",e:"🎸",c:"#2a0a0a"},{name:"BTS",e:"💜",c:"#1a0a2e"},
+];
+let cur=-1,playing=false,prog=0,shuffle=false,repeat=false,timer=null,dark=true,queueOpen=false;
+const liked=new Set();
+function fmt(s){const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec}
+function durSec(d){const[m,s]=d.split(':').map(Number);return m*60+s}
+function cardHTML(i,e,c,title,sub){return`<div class="card" onclick="playTrack(${i})"><div class="card-img" style="background:${c}">${e}</div><div class="card-title">${title}</div><div class="card-sub">${sub}</div><button class="play-btn-overlay"><i class="ti ti-player-play"></i></button></div>`}
+function buildHome(){
+  const qg=document.getElementById('quick-grid');qg.innerHTML='';
+  [[0,'linear-gradient(135deg,#450af5,#c4efd9)','💚','Liked Songs'],[1,'#1db954','🎵','Daily Mix 1'],[5,'#0d1117','🌙','Late Night Vibes'],[2,'#1a1a2e','⚡','Workout Mix']].forEach(([i,bg,e,name])=>{
+    const d=document.createElement('div');d.className='quick-tile';d.onclick=()=>playTrack(i);
+    d.innerHTML=`<div class="quick-tile-img" style="background:${bg}">${e}</div><span class="quick-tile-name">${name}</span>`;qg.appendChild(d);
+  });
+  const fy=document.getElementById('cards-foryou');fy.innerHTML='';
+  [0,1,2,3,4,5].forEach(i=>{const t=TRACKS[i];fy.innerHTML+=cardHTML(i,t.e,t.c,t.t,t.a)});
+  const ac=document.getElementById('cards-artists');ac.innerHTML='';
+  ARTISTS.forEach(a=>{ac.innerHTML+=`<div class="card"><div class="card-img round" style="background:${a.c}">${a.e}</div><div class="card-title">${a.name}</div><div class="card-sub">Artist</div></div>`});
+  const nc=document.getElementById('cards-new');nc.innerHTML='';
+  [6,7,8,9,10,11].forEach(i=>{const t=TRACKS[i];nc.innerHTML+=cardHTML(i,t.e,t.c,t.t,t.a)});
+}
+function showMain(v,idx){
+  ['home','search','playlist'].forEach(x=>{document.getElementById('view-'+x).style.display=x===v?'flex':'none'});
+  document.getElementById('nav-home').classList.toggle('active',v==='home');
+  document.getElementById('nav-search').classList.toggle('active',v==='search');
+  if(v==='search') document.getElementById('search-input').focus();
+  if(v==='playlist') buildPlaylist(idx||0);
+  if(v!=='search') document.getElementById('search-input').value='';
+}
+function buildPlaylist(idx){
+  const p=PLAYLISTS[idx];
+  document.getElementById('pl-hero').innerHTML=`<div class="hero-img" style="background:${p.g}">${p.e}</div><div style="padding-bottom:6px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;color:var(--text)">Playlist</div><div class="hero-title">${p.name}</div><div style="font-size:13px;color:var(--muted);margin-top:6px">${p.desc}</div></div>`;
+  document.getElementById('pl-actions').innerHTML=`<button class="play-big" onclick="playTrack(${p.tracks[0]})"><i class="ti ti-player-play"></i></button><button class="icon-btn"><i class="ti ti-heart"></i></button>`;
+  const tl=document.getElementById('pl-tracks');tl.innerHTML='';
+  p.tracks.forEach((ti,num)=>{
+    const t=TRACKS[ti];const isP=ti===cur;
+    tl.innerHTML+=`<div class="track-row ${isP?'playing':''}" onclick="playTrack(${ti})"><span class="track-num">${num+1}</span><span class="track-play-ico"><i class="ti ti-player-play" style="font-size:13px"></i></span><div class="track-info"><div class="track-thumb" style="background:${t.c}">${t.e}</div><div style="overflow:hidden"><div class="track-name ${isP?'playing':''}">${t.t}</div><div class="track-artist">${t.a}</div></div></div><div class="track-album">${t.al}</div><span class="track-dur">${t.d}</span><button class="track-heart ${liked.has(ti)?'liked':''}" onclick="event.stopPropagation();toggleHeart(${ti})" id="ht-${ti}"><i class="ti ti-heart"></i></button></div>`;
+  });
+}
+function doSearch(q){
+  const se=document.getElementById('search-empty'),sr=document.getElementById('search-results');
+  if(!q.trim()){se.style.display='block';sr.style.display='none';return;}
+  se.style.display='none';sr.style.display='block';
+  const lo=q.toLowerCase();
+  const hits=TRACKS.map((t,i)=>({t,i})).filter(({t})=>t.t.toLowerCase().includes(lo)||t.a.toLowerCase().includes(lo)||t.al.toLowerCase().includes(lo));
+  if(!hits.length){sr.innerHTML=`<div style="padding:40px 0;color:var(--muted);font-size:14px">No results for "${q}"</div>`;return;}
+  sr.innerHTML=`<div style="font-size:18px;font-weight:700;margin-bottom:16px;color:var(--text)">Results for "${q}"</div>`;
+  hits.forEach(({t,i})=>{sr.innerHTML+=`<div class="result-row" onclick="playTrack(${i})"><div class="result-emoji" style="background:${t.c}">${t.e}</div><div style="overflow:hidden"><div class="result-title">${t.t}</div><div class="result-sub">${t.a} • ${t.al}</div></div><span class="result-dur">${t.d}</span></div>`});
+}
+function playTrack(i){
+  if(timer) clearInterval(timer);
+  cur=i;playing=true;prog=0;
+  const t=TRACKS[i];
+  document.getElementById('now-thumb').textContent=t.e;
+  document.getElementById('now-title').textContent=t.t;
+  document.getElementById('now-artist').textContent=t.a;
+  document.getElementById('play-icon').className='ti ti-player-pause';
+  document.getElementById('now-heart-btn').className='now-heart'+(liked.has(i)?' liked':'');
+  document.getElementById('tot-time').textContent=t.d;
+  const total=durSec(t.d);
+  timer=setInterval(()=>{
+    if(!playing)return;prog+=0.5;
+    if(prog>=total){if(repeat)prog=0;else{nextTrack();return;}}
+    document.getElementById('prog-fill').style.width=(prog/total*100)+'%';
+    document.getElementById('cur-time').textContent=fmt(prog);
+  },500);
+  refreshQueue();
+}
+function togglePlay(){if(cur<0){playTrack(0);return;}playing=!playing;document.getElementById('play-icon').className=playing?'ti ti-player-pause':'ti ti-player-play';}
+function nextTrack(){playTrack(shuffle?Math.floor(Math.random()*TRACKS.length):((cur+1)%TRACKS.length))}
+function prevTrack(){if(prog>3){prog=0;return;}playTrack(shuffle?Math.floor(Math.random()*TRACKS.length):((cur-1+TRACKS.length)%TRACKS.length))}
+function toggleShuffle(){shuffle=!shuffle;document.getElementById('btn-shuffle').classList.toggle('on',shuffle)}
+function toggleRepeat(){repeat=!repeat;document.getElementById('btn-repeat').classList.toggle('on',repeat)}
+function seekTo(e){const r=e.currentTarget.getBoundingClientRect();const p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(cur<0)return;prog=p*durSec(TRACKS[cur].d);document.getElementById('prog-fill').style.width=(p*100)+'%';document.getElementById('cur-time').textContent=fmt(prog);}
+function setVol(e){const r=e.currentTarget.getBoundingClientRect();document.getElementById('vol-fill').style.width=(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*100)+'%'}
+function toggleHeart(i){const idx=i===null?cur:i;if(idx<0)return;if(liked.has(idx))liked.delete(idx);else liked.add(idx);if(idx===cur)document.getElementById('now-heart-btn').className='now-heart'+(liked.has(idx)?' liked':'');const b=document.getElementById('ht-'+idx);if(b)b.className='track-heart'+(liked.has(idx)?' liked':'');}
+function toggleTheme(){dark=!dark;document.getElementById('app-screen').className=dark?'dark':'light';document.getElementById('theme-icon').className=dark?'ti ti-moon':'ti ti-sun';document.getElementById('theme-label').textContent=dark?'Light':'Dark';}
+function toggleQueue(){queueOpen=!queueOpen;document.getElementById('queue-panel').classList.toggle('hidden',!queueOpen);document.getElementById('btn-queue').classList.toggle('on',queueOpen);if(queueOpen)refreshQueue();}
+function refreshQueue(){
+  const ql=document.getElementById('queue-list');ql.innerHTML='';
+  if(cur>=0){ql.innerHTML+='<div class="queue-section">Now playing</div>';const t=TRACKS[cur];ql.innerHTML+=`<div class="queue-item now-playing"><div class="queue-item-thumb" style="background:${t.c}">${t.e}</div><div><div class="queue-item-title now">${t.t}</div><div class="queue-item-artist">${t.a}</div></div></div>`;}
+  ql.innerHTML+='<div class="queue-section">Next up</div>';
+  for(let k=0;k<8;k++){const i=((cur<0?0:cur)+1+k)%TRACKS.length;const t=TRACKS[i];ql.innerHTML+=`<div class="queue-item" onclick="playTrack(${i})"><div class="queue-item-thumb" style="background:${t.c}">${t.e}</div><div><div class="queue-item-title">${t.t}</div><div class="queue-item-artist">${t.a}</div></div></div>`;}
+}
+</script>
+</body>
+</html>
